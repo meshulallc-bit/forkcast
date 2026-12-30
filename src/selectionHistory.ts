@@ -14,6 +14,49 @@ export type ImportedWeeklySelection = {
 
 export const importedWeeklySelections: ImportedWeeklySelection[] = [
   {
+    "weekOf": "2026-12-27",
+    "submittedAt": "2026-12-27",
+    "extraSmall": 2,
+    "extraLarge": 2,
+    "selections": [
+      {
+        "description": "Pistachio overnight protein oats ( pistachio milk crushed Pistachios make less dry)",
+        "davidQuantity": 5,
+        "lynnQuantity": 5,
+        "notesForChef": "Add turkey bacon",
+        "comments": ""
+      },
+      {
+        "description": "Grilled chicken with lemon and blistered shishito pepper potato salad",
+        "davidQuantity": 3,
+        "lynnQuantity": 2,
+        "notesForChef": "",
+        "comments": ""
+      },
+      {
+        "description": "Grilled teriyaki chicken broccoli and white rice ( coconut aminos)",
+        "davidQuantity": 3,
+        "lynnQuantity": 3,
+        "notesForChef": "",
+        "comments": ""
+      },
+      {
+        "description": "Potato crusted shredded chicken pot pie",
+        "davidQuantity": 2,
+        "lynnQuantity": 2,
+        "notesForChef": "",
+        "comments": ""
+      },
+      {
+        "description": "Filet tenderloins and roasted beets with horseradish sauce",
+        "davidQuantity": 2,
+        "lynnQuantity": 2,
+        "notesForChef": "",
+        "comments": ""
+      }
+    ]
+  },
+  {
     "weekOf": "2026-11-08",
     "submittedAt": "2026-11-08",
     "selections": [

@@ -10,6 +10,7 @@ type ChefNotes = Record<string, string>
 type MealOverrides = Record<string, Partial<Meal>>
 type Screen = 'home' | 'pick' | 'review' | 'history'
 type MenuView = 'block' | 'table'
+type HistoryView = 'card' | 'list'
 type MealCategoryFilter = MealCategory | 'main' | 'all'
 type TableSortKey = 'description' | 'status' | 'category' | 'expiresAt' | 'lastOrderedDate' | 'timesOrdered' | 'feedback' | 'chefNotes' | 'lynnRating' | 'davidRating'
 type NewMealDraft = { category: MealCategory; description: string }
@@ -67,6 +68,7 @@ type StoredAppData = {
   unmatchedEdits: Record<string, string>
   completedRatingWeeks: string[]
   sentFeedbackWeeks: string[]
+  feedbackSubmittedAt: Record<string, string>
   resumeReviewWeekOf?: string
 }
 
@@ -95,7 +97,7 @@ const statusLabels: Record<MealStatus, string> = {
 }
 
 function loadStoredData(): StoredAppData {
-  const fallback = { submittedWeeks: [], selectionDrafts: {}, mealOverrides: {}, customMeals: [], deletedMealIds: [], mealComments: {}, editedComments: {}, deletedCommentIds: [], mealRatings: {}, unmatchedEdits: {}, completedRatingWeeks: [], sentFeedbackWeeks: [], resumeReviewWeekOf: undefined }
+  const fallback = { submittedWeeks: [], selectionDrafts: {}, mealOverrides: {}, customMeals: [], deletedMealIds: [], mealComments: {}, editedComments: {}, deletedCommentIds: [], mealRatings: {}, unmatchedEdits: {}, completedRatingWeeks: [], sentFeedbackWeeks: [], feedbackSubmittedAt: {}, resumeReviewWeekOf: undefined }
 
   try {
     const raw = localStorage.getItem(storageKey)
@@ -117,6 +119,7 @@ function loadStoredData(): StoredAppData {
       unmatchedEdits: parsed.unmatchedEdits ?? {},
       completedRatingWeeks: parsed.completedRatingWeeks ?? [],
       sentFeedbackWeeks: parsed.sentFeedbackWeeks ?? [],
+      feedbackSubmittedAt: parsed.feedbackSubmittedAt ?? {},
       resumeReviewWeekOf: parsed.resumeReviewWeekOf,
     }
     if (localStorage.getItem(rollbackMigrationKey)) return data
@@ -455,6 +458,7 @@ function App() {
   const [commentEditDrafts, setCommentEditDrafts] = useState<Record<string, { author: string; text: string }>>({})
   const [ratingDrafts, setRatingDrafts] = useState<RatingDrafts>({})
   const [activeRatingWeekOf, setActiveRatingWeekOf] = useState('')
+  const [historyView, setHistoryView] = useState<HistoryView>('card')
   const [newMealDraft, setNewMealDraft] = useState<NewMealDraft>({ category: 'breakfast', description: '' })
   const [showAddMeal, setShowAddMeal] = useState(false)
   const [mealSearch, setMealSearch] = useState('')
@@ -1486,6 +1490,10 @@ function App() {
     persist({
       ...storedData,
       sentFeedbackWeeks: Array.from(new Set([...storedData.sentFeedbackWeeks, week.weekOf])),
+      feedbackSubmittedAt: {
+        ...storedData.feedbackSubmittedAt,
+        [week.weekOf]: toIsoDate(new Date()),
+      },
     })
     window.location.href = mailto
   }
@@ -1847,11 +1855,31 @@ function App() {
           </div>
           <h1>Current & previous selections</h1>
           <p className="subtitle">Review submitted weeks, rate meals, add comments, and update meal status.</p>
+          <div className="history-view-toggle" role="group" aria-label="Selection history layout">
+            <span>View</span>
+            <button
+              type="button"
+              className={historyView === 'card' ? 'control-active' : 'control-button'}
+              aria-pressed={historyView === 'card'}
+              onClick={() => setHistoryView('card')}
+            >
+              Cards
+            </button>
+            <button
+              type="button"
+              className={historyView === 'list' ? 'control-active' : 'control-button'}
+              aria-pressed={historyView === 'list'}
+              onClick={() => setHistoryView('list')}
+            >
+              List
+            </button>
+          </div>
           <div className="history-list">
             {allSubmittedWeeks.map((week) => {
               const isSkipped = week.selections.length === 0
               const ratingsCompleted = storedData.completedRatingWeeks.includes(week.weekOf)
               const feedbackSent = storedData.sentFeedbackWeeks.includes(week.weekOf)
+              const feedbackSubmittedAt = storedData.feedbackSubmittedAt[week.weekOf]
               const isRatingWeek = !isSkipped && !ratingsCompleted && activeRatingWeekOf === week.weekOf
               const missingRatings = week.selections.filter((selection) => {
                 const meal = selection.mealId ? mealById.get(selection.mealId) : mealByDescription.get(normalizeDescription(selection.description))
@@ -1864,7 +1892,7 @@ function App() {
                 <div className="section-heading">
                   <div>
                     <h2>Week of {formatWeekHeading(week.weekOf)}</h2>
-                    <p>{isSkipped ? 'Skipped' : <>{week.weekOf === currentWeekOf ? 'Current week' : `Submitted ${formatWeek(week.submittedAt)}`}{feedbackSent ? ' · Feedback sent' : ratingsCompleted ? ' · Ratings completed' : missingRatings > 0 ? ` · ${missingRatings} meals need ratings` : ' · All meals rated'}</>}</p>
+                    <p>{isSkipped ? 'Skipped' : <>{week.weekOf === currentWeekOf ? 'Current week' : `Submitted ${formatWeek(week.submittedAt)}`}{feedbackSent ? ` · Ratings submitted${feedbackSubmittedAt ? ` ${formatWeek(feedbackSubmittedAt)}` : ''}` : ratingsCompleted ? ' · Ratings completed' : missingRatings > 0 ? ` · ${missingRatings} meals need ratings` : ' · All meals rated'}</>}</p>
                     {!isSkipped && (week.extraSmall !== undefined || week.extraLarge !== undefined) && (
                       <p>{week.extraSmall ?? 0} additional small · {week.extraLarge ?? 0} additional large</p>
                     )}
@@ -1885,13 +1913,18 @@ function App() {
                         Send email to chef
                       </button>
                     )}
+                    {feedbackSent && (
+                      <span className="ratings-submitted-status">
+                        Ratings submitted{feedbackSubmittedAt ? ` ${formatWeek(feedbackSubmittedAt)}` : ''}
+                      </span>
+                    )}
                     <button type="button" className="secondary-button compact-button" onClick={() => startWeekSelection(week.weekOf)}>
                       Re-select week
                     </button>
                   </div>}
                 </div>
                 {isRatingWeek && <p className="rating-week-prompt">Rate David and Lynn, save every rating, then click Done rating.</p>}
-                <div className="history-meals">{week.selections.map((selection) => renderHistorySelection(selection, week.weekOf, isRatingWeek))}</div>
+                <div className={`history-meals history-meals-${historyView}`}>{week.selections.map((selection) => renderHistorySelection(selection, week.weekOf, isRatingWeek))}</div>
               </section>
               )
             })}

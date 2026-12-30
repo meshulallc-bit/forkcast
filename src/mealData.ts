@@ -16,6 +16,34 @@ export type Meal = {
   expiresAt?: string
 }
 
+function menuMeal(
+  category: MealCategory,
+  description: string,
+  history?: { date: string; times?: number; comments?: string },
+): Meal {
+  const ordered = Boolean(history)
+  return {
+    id: `${category}-${description
+      .toLowerCase()
+      .replace(/['’]/g, '')
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '')}`,
+    category,
+    description,
+    davidRating: null,
+    lynnRating: null,
+    status: ordered ? 'ordered' : 'notOrdered',
+    comments: history?.comments ?? '',
+    recommendedBecause: ordered
+      ? 'Ordered before and available in the Natanya menu.'
+      : 'Available in the Natanya menu and not yet marked ordered.',
+    lastOrderedDate: history?.date ?? 'Never',
+    timesOrdered: history?.times ?? 0,
+    davidNote: '',
+    lynnNote: '',
+  }
+}
+
 export const meals: Meal[] = [
   {
     "id": "breakfast-herbed-goat-cheese-frittata-or-ricotta-and-sweet-potato-frittata",
@@ -233,11 +261,11 @@ export const meals: Meal[] = [
     "description": "Greek yogurt bowls fresh fruit and nuts with light granola",
     "davidRating": null,
     "lynnRating": null,
-    "status": "notOrdered",
+    "status": "ordered",
     "comments": "",
-    "recommendedBecause": "Available in the Natanya menu and not yet marked ordered.",
-    "lastOrderedDate": "Never",
-    "timesOrdered": 0,
+    "recommendedBecause": "Ordered before and available in the Natanya menu.",
+    "lastOrderedDate": "2026-09-20",
+    "timesOrdered": 1,
     "davidNote": "",
     "lynnNote": ""
   },
@@ -348,7 +376,7 @@ export const meals: Meal[] = [
     "status": "ordered",
     "comments": "",
     "recommendedBecause": "Ordered before and available in the Natanya menu.",
-    "lastOrderedDate": "Previously ordered",
+    "lastOrderedDate": "2026-03-22",
     "timesOrdered": 1,
     "davidNote": "",
     "lynnNote": ""
@@ -1451,11 +1479,11 @@ export const meals: Meal[] = [
     "description": "Miso glazed ginger chicken charred broccolini and sweet potato mash",
     "davidRating": null,
     "lynnRating": null,
-    "status": "notOrdered",
+    "status": "ordered",
     "comments": "",
-    "recommendedBecause": "Available in the Natanya menu and not yet marked ordered.",
-    "lastOrderedDate": "Never",
-    "timesOrdered": 0,
+    "recommendedBecause": "Ordered before and available in the Natanya menu.",
+    "lastOrderedDate": "2026-09-20",
+    "timesOrdered": 1,
     "davidNote": "",
     "lynnNote": ""
   },
@@ -1535,11 +1563,11 @@ export const meals: Meal[] = [
     "description": "Marinated chicken with artichoke potato salad lemon and capers",
     "davidRating": null,
     "lynnRating": null,
-    "status": "notOrdered",
+    "status": "ordered",
     "comments": "",
-    "recommendedBecause": "Available in the Natanya menu and not yet marked ordered.",
-    "lastOrderedDate": "Never",
-    "timesOrdered": 0,
+    "recommendedBecause": "Ordered before and available in the Natanya menu.",
+    "lastOrderedDate": "2026-11-08",
+    "timesOrdered": 1,
     "davidNote": "",
     "lynnNote": ""
   },
@@ -2168,8 +2196,8 @@ export const meals: Meal[] = [
     "status": "favorite",
     "comments": "❤️",
     "recommendedBecause": "Ordered before and available in the Natanya menu.",
-    "lastOrderedDate": "2026-05-10",
-    "timesOrdered": 3,
+    "lastOrderedDate": "2026-10-25",
+    "timesOrdered": 4,
     "davidNote": "❤️",
     "lynnNote": "❤️ ❤️"
   },
@@ -2260,7 +2288,7 @@ export const meals: Meal[] = [
   {
     "id": "lowCalorie-grilled-bratwurst-with-apple-fennel-cabbage-salad",
     "category": "lowCalorie",
-    "description": "Grilled bratwurst with apple fennel cabbage salad",
+    "description": "Grilled bratwurst (can do spicy chicken sausage for Lynn) with apple fennel cabbage salad",
     "davidRating": null,
     "lynnRating": null,
     "status": "ordered",
@@ -2302,7 +2330,7 @@ export const meals: Meal[] = [
   {
     "id": "lowCalorie-tendrion-with-shisito-pepper-salsa-asparagus-and-baby-potatoes",
     "category": "lowCalorie",
-    "description": "Tendrion with shisito pepper salsa asparagus and baby potatoes",
+    "description": "Filet with shisito pepper salsa asparagus and baby potatoes",
     "davidRating": null,
     "lynnRating": null,
     "status": "notOrdered",
@@ -2944,5 +2972,61 @@ export const meals: Meal[] = [
     "davidNote": "",
     "lynnNote": "",
     "expiresAt": "2027-03-31"
-  }
+  },
+  menuMeal('breakfast', 'Buffalo or maple chicken egg bites'),
+  menuMeal('breakfast', 'Egg salad with avocado boats'),
+  menuMeal('breakfast', 'Horseradish scrambled eggs with feta chives side of turkey bacon'),
+  menuMeal('breakfast', 'Turkish egg pots'),
+  menuMeal('breakfast', 'Cheesy egg and zucchini bake with mozzarella and basil'),
+  menuMeal('breakfast', 'Potato chive and egg omelet with chicken sausage and parmesan'),
+  menuMeal('breakfast', 'Savory red lentil waffles with fresh berry compote'),
+  menuMeal('lunchDinner', 'Red curry chicken zoodle soup'),
+  menuMeal('lunchDinner', 'Green veggie pasta sauce with asparagus chicken sausage gluten free pasta'),
+  menuMeal('lunchDinner', 'Grilled chicken with preserved lemon cabbage salad'),
+  menuMeal('lunchDinner', 'Moroccan spiced beef roast with roasted root vegetables'),
+  menuMeal('lunchDinner', 'Chicken pad thai', {
+    date: '2026-06-14',
+    times: 1,
+    comments: 'Light healthy version',
+  }),
+  menuMeal('lunchDinner', 'Grilled miso lime chicken with seasonal veggies and sweet potato'),
+  menuMeal('lunchDinner', 'Thai basil beef with kimchi rice'),
+  menuMeal('lunchDinner', 'Mediterranean filet bowls with quinoa'),
+  menuMeal('lunchDinner', 'Toasted sesame roasted chicken bowl with cabbage adzuki beans'),
+  menuMeal('lunchDinner', 'Chicken vegetable spring rolls with peanut sauce'),
+  menuMeal('lunchDinner', 'Ginger basil beef and zucchini skillet'),
+  menuMeal('lunchDinner', 'Grilled lamb with cilantro peanut chutney asparagus and white beans'),
+  menuMeal('lunchDinner', 'Cumin pork cutlets with smashed butternut squash roasted vegetables'),
+  menuMeal('lunchDinner', 'Oven roasted chicken with cauliflower parmesan bits'),
+  menuMeal('lunchDinner', 'Yuzu asian chicken salad with pickled carrots and cashews'),
+  menuMeal('lunchDinner', 'Oven baked lamb and zucchini patties with yogurt tzatziki and sweet potato fries'),
+  menuMeal('lunchDinner', 'Filet with mushrooms caper sauce mashed cauliflower and asparagus'),
+  menuMeal('lunchDinner', 'Hot honey chicken and sweet potato bowl (not spicy, light kick)'),
+  menuMeal('lunchDinner', 'Gluten free pasta carrot miso sauce with ground chicken carrot top gremolata'),
+  menuMeal('lunchDinner', 'Thai chicken/turkey meatballs in red curry sauce with vegetables and white rice'),
+  menuMeal('lunchDinner', 'Filet bites black lentil and beet feta salad with herbed dressing'),
+  menuMeal('lunchDinner', 'Gluten free chicken pasta primavera'),
+  menuMeal('lunchDinner', 'Filet bites with horseradish/mustard roasted kombucha squash and cauliflower'),
+  menuMeal('lunchDinner', 'Chilled golden beet and buttermilk soup with side roasted marinated chicken'),
+  menuMeal('lunchDinner', 'Braised beef roast with orange ginger turmeric broccoli and white rice'),
+  menuMeal('lunchDinner', "Shepherd's pie with beef or bison edamame mashed potato and vegetables", {
+    date: '2026-10-25',
+    times: 1,
+  }),
+  menuMeal('lowCalorie', 'Strawberry spinach farro salad with grilled chicken and beet hummus'),
+  menuMeal('lowCalorie', 'Roasted chicken bowl with hummus beets cucumbers mint and feta'),
+  menuMeal('lowCalorie', 'Marinated chicken with side of beet gazpacho soup (served cold)'),
+  menuMeal('lowCalorie', 'Mediterranean chicken and harissa crispy rice bowl'),
+  menuMeal('lowCalorie', 'Bison cabbage and lentil bowl with currant vinaigrette (need to source currants)'),
+  menuMeal('lowCalorie', 'Marinated chicken with watermelon cucumber feta mint salad'),
+  menuMeal('lowCalorie', 'Thai coconut curry stew with chicken'),
+  menuMeal('lowCalorie', 'Chicken and quinoa minestrone'),
+  menuMeal('lowCalorie', 'Chicken and chickpea ratatouille (no tomato or eggplant)'),
+  menuMeal('lowCalorie', 'Miso chicken noodle soup (brown rice noodles)'),
+  menuMeal('lowCalorie', 'Blackened chicken roasted sweet potato and broccolini'),
+  menuMeal('lowCalorie', 'Sausage potato and cabbage sheet pan bake'),
+  menuMeal('lowCalorie', 'Grilled chicken with mushy cottage cheese peas mint and scallions'),
+  menuMeal('lowCalorie', 'Marinated chicken with horseradish beet salad and pistachios'),
+  menuMeal('lowCalorie', 'Bison patties with herby three bean salad'),
+  menuMeal('lowCalorie', 'Roast chicken and root vegetables with ginger and rosemary')
 ]

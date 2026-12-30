@@ -1798,6 +1798,53 @@ button:disabled {
   gap: 14px;
 }
 
+.history-view-toggle {
+  display: grid;
+  grid-template-columns: auto minmax(0, 120px) minmax(0, 120px);
+  align-items: center;
+  justify-content: end;
+  gap: 8px;
+  margin: -12px 0 20px;
+}
+
+.history-view-toggle > span {
+  color: var(--overcast-gray);
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.history-meals-list {
+  gap: 0;
+}
+
+.history-meals-list .history-card {
+  border-radius: 0;
+  border-bottom-width: 0;
+}
+
+.history-meals-list .history-card:first-child {
+  border-radius: 14px 14px 0 0;
+}
+
+.history-meals-list .history-card:last-child {
+  border-bottom-width: 2px;
+  border-radius: 0 0 14px 14px;
+}
+
+.ratings-submitted-status {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  background: var(--clear-sky-blue);
+  color: var(--forkcast-navy);
+  padding: 9px 12px;
+  font-size: 12px;
+  font-weight: 900;
+  white-space: nowrap;
+}
+
 .history-week {
   border: 1px solid var(--border);
   border-radius: 22px;
@@ -1862,5 +1909,12 @@ button:disabled {
 
   .status-actions {
     grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .history-view-toggle {
+    grid-template-columns: auto 1fr 1fr;
+    margin-top: -8px;
   }
 }
