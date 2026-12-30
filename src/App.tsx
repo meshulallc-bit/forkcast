@@ -1416,7 +1416,7 @@ function App() {
     const emailBody = approved ? chefEmail : approveAndSave()
     if (!emailBody) return
     setChefEmailOpened(true)
-    const mailto = `mailto:info@uniwellness.life?subject=${encodeURIComponent(
+    const mailto = `mailto:info@uniwellness.life?cc=${encodeURIComponent('dsr13@cox.net')}&subject=${encodeURIComponent(
       `Finalized Menu - Week of ${formatWeek(selectedWeekOf)}`,
     )}&body=${encodeURIComponent(emailBody)}`
 
@@ -1505,7 +1505,7 @@ function App() {
 
   function openChefFeedbackEmail(week: WeeklySelection) {
     const body = buildChefFeedbackEmail(week)
-    const mailto = `mailto:info@uniwellness.life?subject=${encodeURIComponent(
+    const mailto = `mailto:info@uniwellness.life?cc=${encodeURIComponent('dsr13@cox.net')}&subject=${encodeURIComponent(
       `Meal Feedback - Week of ${formatWeek(week.weekOf)}`,
     )}&body=${encodeURIComponent(body)}`
 
