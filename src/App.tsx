@@ -553,6 +553,7 @@ function App() {
   }
   const allSubmittedWeeks = Array.from(submittedWeeksByDate.values()).sort((a, b) => b.weekOf.localeCompare(a.weekOf))
   const today = new Date()
+  const submittedWeekSet = new Set(allSubmittedWeeks.map((week) => week.weekOf))
   const completedWeekSet = new Set(allSubmittedWeeks.map((week) => week.weekOf))
   for (const [weekOf, draft] of Object.entries(storedData.selectionDrafts)) {
     const draftMeals = draft.selectedMealIds.map((id) => mealById.get(id)).filter((meal): meal is Meal => Boolean(meal))
@@ -882,7 +883,7 @@ function App() {
 
     while (weeks.length < 3) {
       const iso = toIsoDate(cursor)
-      if (!completedWeekSet.has(iso)) weeks.push(iso)
+      if (!submittedWeekSet.has(iso)) weeks.push(iso)
       cursor = addDays(cursor, 7)
     }
 
@@ -2265,6 +2266,7 @@ function App() {
             <button type="button" className="week-button" onClick={() => startWeekSelection(week)} key={week}>
               <strong>Week of</strong>
               <span>{formatWeek(week)}</span>
+              <small>{storedData.selectionDrafts[week]?.selectedMealIds.length ? 'Draft saved' : 'Select meals'}</small>
             </button>
           ))}
         </div>
