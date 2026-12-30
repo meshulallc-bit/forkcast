@@ -74,8 +74,11 @@ type StoredAppData = {
 
 const storageKey = 'forkcast-v2'
 const rollbackMigrationKey = 'forkcast-rollback-dec-6-restore-nov-29-v1'
+const januaryDraftMigrationKey = 'forkcast-move-jan-3-draft-to-jan-10-v1'
 const rollbackWeekOf = '2026-12-06'
 const resumeWeekOf = '2026-11-29'
+const mistakenDraftWeekOf = '2027-01-03'
+const correctedDraftWeekOf = '2027-01-10'
 
 const categoryLabels: Record<MealCategory, string> = {
   breakfast: 'Breakfast',
@@ -122,11 +125,16 @@ function loadStoredData(): StoredAppData {
       feedbackSubmittedAt: parsed.feedbackSubmittedAt ?? {},
       resumeReviewWeekOf: parsed.resumeReviewWeekOf,
     }
-    if (localStorage.getItem(rollbackMigrationKey)) return data
-
-    const migrated = rollbackDecemberAndRestoreNovember(data)
+    let migrated = data
+    if (!localStorage.getItem(rollbackMigrationKey)) {
+      migrated = rollbackDecemberAndRestoreNovember(migrated)
+      localStorage.setItem(rollbackMigrationKey, 'applied')
+    }
+    if (!localStorage.getItem(januaryDraftMigrationKey)) {
+      migrated = moveJanuaryDraftToFollowingWeek(migrated)
+      localStorage.setItem(januaryDraftMigrationKey, 'applied')
+    }
     localStorage.setItem(storageKey, JSON.stringify(migrated))
-    localStorage.setItem(rollbackMigrationKey, 'applied')
     return migrated
   } catch {
     return fallback
@@ -228,6 +236,19 @@ function rollbackDecemberAndRestoreNovember(data: StoredAppData): StoredAppData 
     mealOverrides,
     resumeReviewWeekOf: novemberDraft ? resumeWeekOf : undefined,
   }
+}
+
+function moveJanuaryDraftToFollowingWeek(data: StoredAppData): StoredAppData {
+  const draft = data.selectionDrafts[mistakenDraftWeekOf]
+  if (!draft) return data
+
+  const selectionDrafts: Record<string, SelectionDraft> = {
+    ...data.selectionDrafts,
+    [correctedDraftWeekOf]: draft,
+  }
+  delete selectionDrafts[mistakenDraftWeekOf]
+
+  return { ...data, selectionDrafts }
 }
 
 function saveStoredData(data: StoredAppData) {
